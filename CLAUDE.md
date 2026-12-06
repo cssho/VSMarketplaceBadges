@@ -276,4 +276,11 @@ aws lambda update-alias --function-name vsmarketplace-badges --name live --funct
   頻度と PR 数がそのまま運用コストになる。アクションは 1 PR にまとめ、NuGet は Serilog 系と
   テスト系に分けてある。脆弱性修正は interval に関係なく即座に PR が来るため、weekly に
   しても安全性は変わらない (判断の経緯は `dependabot.yml` のコメント)。
+- **ターゲットフレームワークを上げるときは、Dependabot が同梱する .NET SDK の版を確認する。**
+  同梱 SDK より新しいターゲット (例: SDK 10 系しか無いのに `net12.0`) のプロジェクトは検出されず、
+  パッケージの更新 PR が来なくなる。ジョブは成功扱いで、ログに `NETSDK1045` が出るだけなので気付きにくい。
+  追いついていなければ `global.json` に `sdk` (と `rollForward: latestFeature`) を書く。Dependabot は
+  指定された SDK をインストールしてから検出する (ZipConvertCustomerBarCode で net11.0 を対象に実証済み)。
+  いまは全プロジェクトが `net10.0` で問題ないので `global.json` は置いていない。パッケージの版
+  (例: `Microsoft.Extensions.*` 11.0.0) を上げるだけならこの制約は関係しない。
 
