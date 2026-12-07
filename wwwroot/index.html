@@ -25,9 +25,12 @@
             --muted: #59636e;
             --border: #d1d9e0;
             --accent: #0969da;
+            --accent-hover: #0860ca;
             --accent-text: #fff;
+            --selected: #e6eaef;
             --code-bg: #f6f8fa;
-            --radius: 10px;
+            --radius: 12px;
+            --radius-control: 8px;
             --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
         }
@@ -40,7 +43,9 @@
                 --muted: #9198a1;
                 --border: #3d444d;
                 --accent: #4493f8;
+                --accent-hover: #58a6ff;
                 --accent-text: #0d1117;
+                --selected: #2a313c;
                 --code-bg: #0d1117;
             }
         }
@@ -90,14 +95,14 @@
         .site-header h1 {
             margin: 0;
             font-size: clamp(28px, 5vw, 40px);
-            font-weight: 700;
+            font-weight: 600;
             letter-spacing: -0.02em;
         }
 
         .site-header p {
             margin: 8px 0 0;
             color: var(--muted);
-            font-size: clamp(16px, 2.5vw, 19px);
+            font-size: clamp(16px, 2.5vw, 20px);
         }
 
         .icon-link {
@@ -105,7 +110,8 @@
             flex: none;
             padding: 8px;
             color: var(--text);
-            border-radius: 50%;
+            border-radius: var(--radius-control);
+            transition: background-color 0.12s ease-out;
         }
 
         .icon-link:hover {
@@ -146,38 +152,39 @@
         .search-row input {
             flex: 1;
             min-width: 0;
-            padding: 10px 12px;
+            padding: 8px 12px;
             font: inherit;
             font-family: var(--mono);
-            font-size: 15px;
             color: var(--text);
             background: var(--bg);
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: var(--radius-control);
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 10px 18px;
+            gap: 8px;
+            padding: 8px 20px;
             font: inherit;
             font-weight: 600;
             color: var(--accent-text);
             background: var(--accent);
             border: 1px solid transparent;
-            border-radius: 8px;
+            border-radius: var(--radius-control);
             cursor: pointer;
             text-decoration: none;
+            transition: background-color 0.12s ease-out;
         }
 
         .btn:hover {
-            filter: brightness(1.1);
+            background: var(--accent-hover);
         }
 
         .btn-quiet {
-            padding: 4px 10px;
-            font-size: 13px;
+            padding: 4px 12px;
+            font-size: 14px;
+            font-weight: 400;
             color: var(--text);
             background: transparent;
             border-color: var(--border);
@@ -185,7 +192,6 @@
 
         .btn-quiet:hover {
             background: var(--bg);
-            filter: none;
         }
 
         /* スニペット形式の切り替え */
@@ -210,7 +216,7 @@
             position: relative; /* 隠した radio をこの中に留める */
             display: inline-flex;
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: var(--radius-control);
             overflow: hidden;
         }
 
@@ -223,16 +229,19 @@
         .segmented label {
             padding: 4px 12px;
             font-size: 14px;
+            color: var(--muted);
             cursor: pointer;
+            transition: background-color 0.12s ease-out;
         }
 
         .segmented label + input + label {
             border-left: 1px solid var(--border);
         }
 
+        /* 青で塗るのは Find だけにする。選択中は面の濃さで示す */
         .segmented input:checked + label {
-            color: var(--accent-text);
-            background: var(--accent);
+            color: var(--text);
+            background: var(--selected);
         }
 
         .segmented input:focus-visible + label {
@@ -240,12 +249,73 @@
             outline-offset: -2px;
         }
 
-        /* 結果 */
-        .hint {
+        /* 入力前に見せる例。実物のバッジと URL の形を出す */
+        .example {
+            display: grid;
+            gap: 16px;
             margin: 32px 0;
-            color: var(--muted);
-            text-align: center;
+            padding: 0 24px;
         }
+
+        .example p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        /* 例が決まるまでは場所だけ取っておき、決まった時点でずれないようにする */
+        .example-body {
+            display: grid;
+            gap: 16px;
+            visibility: hidden;
+        }
+
+        .example-body.ready {
+            visibility: visible;
+        }
+
+        .example-item {
+            padding: 0;
+            font: inherit;
+            font-family: var(--mono);
+            color: var(--accent);
+            background: none;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .example-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 20px;
+        }
+
+        .example-badges img {
+            display: block;
+            width: auto;
+            height: 20px;
+        }
+
+        .example .route {
+            font-family: var(--mono);
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .route b {
+            color: var(--text);
+            font-weight: 400;
+        }
+
+        .example .route-legend {
+            margin-top: -12px;
+            font-family: var(--mono);
+            font-size: 12px;
+        }
+
+        /* 結果 */
 
         .badges {
             display: grid;
@@ -275,7 +345,7 @@
 
         .badge-card h2 {
             margin: 0;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
         }
 
@@ -288,14 +358,14 @@
 
         .badge-card pre {
             margin: 0;
-            padding: 10px 12px;
+            padding: 12px;
             font-family: var(--mono);
-            font-size: 12.5px;
+            font-size: 12px;
             white-space: pre-wrap;
             word-break: break-all;
             background: var(--code-bg);
             border: 1px solid var(--border);
-            border-radius: 6px;
+            border-radius: var(--radius-control);
         }
 
         /* フッター */
@@ -305,6 +375,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            margin-top: 40px;
             padding: 24px 0 40px;
             color: var(--muted);
             font-size: 14px;
@@ -328,6 +399,10 @@
             .panel {
                 padding: 16px;
             }
+
+            .example {
+                padding: 0 16px;
+            }
         }
     </style>
 </head>
@@ -337,7 +412,7 @@
         <header class="site-header">
             <div>
                 <h1>VSMarketplaceBadges</h1>
-                <p>Version, installs and rating badges for Visual Studio Marketplace.</p>
+                <p>Version, installs and rating badges for Visual Studio Marketplace</p>
             </div>
             <a class="icon-link" href="https://github.com/cssho/VSMarketplaceBadges" aria-label="VSMarketplaceBadges on GitHub">
                 <!-- Octicons mark-github (MIT) -->
@@ -367,7 +442,21 @@
                 </fieldset>
             </form>
 
-            <p class="hint" id="hint">Enter an extension's item name to preview its badges. Type <code>publisher.</code> to list that publisher's extensions.</p>
+            <!-- 入力前の表示。例の拡張機能はスクリプトがインストール数の上位から選ぶ -->
+            <section class="example" id="hint" aria-label="Example">
+                <p>Enter an extension's item name to preview its badges. Type <code>publisher.</code> to list that publisher's extensions.</p>
+                <div class="example-body" id="example">
+                    <p>Or start from <button type="button" class="example-item" id="example-item"></button></p>
+                    <div class="example-badges">
+                        <img data-type="version" data-title="Version" alt="" height="20" />
+                        <img data-type="installs" data-title="Installs" alt="" height="20" />
+                        <img data-type="rating-star" data-title="Rating (star)" alt="" height="20" />
+                        <img data-type="trending-weekly" data-title="Trending weekly" alt="" height="20" />
+                    </div>
+                    <p class="route">https://vsmarketplacebadges.dev/<b>version</b>/<b id="example-route"></b>.<b>svg</b></p>
+                    <p class="route-legend">/{badge type}/{item name}.{svg or png}</p>
+                </div>
+            </section>
 
             <!-- data-type は URL の 1 段目 (BadgeType の EnumMember)。カードの中身はスクリプトが埋める -->
             <ul class="badges" id="results" hidden>
@@ -482,13 +571,64 @@
             clearTimeout(copyResetTimers.get(card));
             try {
                 await navigator.clipboard.writeText($('code', card).textContent);
-                button.textContent = 'Copied!';
+                button.textContent = 'Copied';
                 announcer.textContent = `${card.dataset.title} snippet copied`;
             } catch {
                 button.textContent = 'Failed';
                 announcer.textContent = `Could not copy the ${card.dataset.title} snippet`;
             }
             copyResetTimers.set(card, setTimeout(() => { button.textContent = 'Copy'; }, 1500));
+        }
+
+        // Marketplace の検索 API を呼び、item name (publisher.extension) の一覧を返す。
+        // 名前は入力の大文字小文字ではなく、API が返す正式な ID で組み立てる
+        async function queryItemNames(filter, signal) {
+            const res = await fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json;api-version=3.0-preview.1',
+                },
+                body: JSON.stringify({ filters: [filter] }),
+                signal,
+            });
+            if (!res.ok) throw new Error(`Marketplace returned ${res.status}`);
+            const json = await res.json();
+            return (json.results?.[0]?.extensions ?? []).map((ext) =>
+                `${ext.publisher.publisherName}.${ext.extensionName}`);
+        }
+
+        // 入力前に見せる例を決める。VS Code 向けのインストール数上位 20 件から 1 つ選ぶ。
+        // trending の上位は公開直後の無名な拡張機能やスパムが入りうるので使わない。
+        // API が遅い・落ちているときは決め打ちの例を出す
+        async function pickExample() {
+            try {
+                const names = await queryItemNames({
+                    // 8 は対象製品、sortBy 4 はインストール数 (既定で降順)
+                    criteria: [{ filterType: 8, value: 'Microsoft.VisualStudio.Code' }],
+                    pageSize: 20,
+                    pageNumber: 1,
+                    sortBy: 4,
+                }, AbortSignal.timeout(3000));
+                if (names.length) return names[Math.floor(Math.random() * names.length)];
+            } catch {
+                // 下の決め打ちに落とす
+            }
+            return 'ms-dotnettools.csharp';
+        }
+
+        async function showExample() {
+            const item = await pickExample();
+            const body = $('#example');
+            const encoded = encodeURIComponent(item);
+            for (const img of body.querySelectorAll('img')) {
+                img.src = new URL(`/${img.dataset.type}/${encoded}.svg`, location.href).href;
+                img.alt = `Visual Studio Marketplace ${img.dataset.title}`;
+            }
+            $('#example-item').textContent = item;
+            $('#example-route').textContent = item;
+            $('#example-item').addEventListener('click', () => show(item));
+            body.classList.add('ready');
         }
 
         // "publisher." まで入力されたら、その発行者の拡張機能を候補に出す
@@ -499,29 +639,15 @@
             // 失敗したときに前の発行者の候補が残らないよう、問い合わせる前に空にしておく
             items.replaceChildren();
             try {
-                const res = await fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json;api-version=3.0-preview.1',
-                    },
-                    body: JSON.stringify({
-                        filters: [{
-                            // 18 は発行者 ID の完全一致 (大文字小文字は区別しない)。
-                            // 10 (検索文字列) の publisher:"..." は表示名に当たるため、
-                            // ms-vscode (表示名 Microsoft) のように ID と表示名が違う発行者が出なかった
-                            criteria: [{ filterType: 18, value: publisher }],
-                            pageSize: 100,
-                            pageNumber: 1,
-                        }],
-                    }),
-                    signal: pending.signal,
-                });
-                if (!res.ok) return;
-                const json = await res.json();
-                // 候補は入力の大文字小文字ではなく、API が返す正式な ID で組み立てる
-                items.replaceChildren(...(json.results?.[0]?.extensions ?? []).map((ext) =>
-                    new Option('', `${ext.publisher.publisherName}.${ext.extensionName}`)));
+                // 18 は発行者 ID の完全一致 (大文字小文字は区別しない)。
+                // 10 (検索文字列) の publisher:"..." は表示名に当たるため、
+                // ms-vscode (表示名 Microsoft) のように ID と表示名が違う発行者が出なかった
+                const names = await queryItemNames({
+                    criteria: [{ filterType: 18, value: publisher }],
+                    pageSize: 100,
+                    pageNumber: 1,
+                }, pending.signal);
+                items.replaceChildren(...names.map((name) => new Option('', name)));
             } catch {
                 // 候補が出ないだけなので握りつぶす (中断された古い要求もここに来る)
             }
@@ -555,7 +681,8 @@
         if (savedFormat && Object.hasOwn(formats, savedFormat)) form.elements.format.value = savedFormat;
 
         const initial = new URLSearchParams(location.search).get('item');
-        if (initial) show(initial);
+        // 例を出すのは入力前の画面だけ。URL で拡張機能が指定されていれば API も呼ばない
+        if (!initial || !show(initial)) showExample();
     </script>
 </body>
 
