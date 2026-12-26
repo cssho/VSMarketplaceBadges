@@ -4,8 +4,7 @@
 # 対象は apex ドメイン (vsmarketplacebadges.dev)。サブドメインではないため CNAME が使えず、
 # CloudFront を向けるには ALIAS が要る。ゾーンは Gandi LiveDNS から移管済み。
 #
-# メール (MX / SPF) と www / blog / webmail は Gandi から引き継いだもの。落とすと受信や
-# 既存サブドメインが止まるので消さないこと。
+# メールと www / blog / webmail は使っていないため、Gandi から引き継いだレコードは削除済み。
 #
 # 別のレジストラから移管し直す場合の順序は README.md「段階移行の手順」を参照。ACM の DNS 検証は
 # 権威 DNS を見るため、NS を移す前に証明書を通しておく必要がある。
@@ -84,25 +83,9 @@ resource "aws_route53_record" "apex_ipv6" {
   }
 }
 
-# --- Gandi から引き継ぐレコード ---------------------------------------------
-# 落とすとメール受信や既存サブドメインが止まる。NS を切り替える前に、Gandi のゾーンファイルと
-# 突き合わせて過不足が無いことを必ず確認すること (README.md の手順)。
-
-# Gandi のメールサービス。これを落とすと受信が止まる。
-resource "aws_route53_record" "mx" {
-  count = var.manage_dns ? 1 : 0
-
-  zone_id = local.zone_id
-  name    = var.domain_name
-  type    = "MX"
-  ttl     = 10800
-  records = [
-    "10 spool.mail.gandi.net.",
-    "50 fb.mail.gandi.net.",
-  ]
-}
-
-# SPF (Gandi メール) と Google Search Console の所有権確認。
+# --- TXT ---------------------------------------------------------------------
+# このドメインではメールを使わない。SPF の -all は、ドメインを騙った送信を受信側に拒否させる
+# ためのもので、メール未使用でも消さないこと。もう 1 件は Google Search Console の所有権確認。
 resource "aws_route53_record" "txt" {
   count = var.manage_dns ? 1 : 0
 
@@ -111,41 +94,9 @@ resource "aws_route53_record" "txt" {
   type    = "TXT"
   ttl     = 10800
   records = [
-    "v=spf1 include:_mailcust.gandi.net ?all",
+    "v=spf1 -all",
     "google-site-verification=ADFZnYpkNQq6LmqCTn8BNoFOoTdwXjDFUSiq_D1eNkw",
   ]
-}
-
-# Gandi のウェブリダイレクト。
-resource "aws_route53_record" "www" {
-  count = var.manage_dns ? 1 : 0
-
-  zone_id = local.zone_id
-  name    = "www.${var.domain_name}"
-  type    = "CNAME"
-  ttl     = 10800
-  records = ["webredir.vip.gandi.net."]
-}
-
-resource "aws_route53_record" "blog" {
-  count = var.manage_dns ? 1 : 0
-
-  zone_id = local.zone_id
-  name    = "blog.${var.domain_name}"
-  type    = "CNAME"
-  ttl     = 10800
-  records = ["blogs.vip.gandi.net."]
-}
-
-# Gandi のウェブメール。落とすとメール画面に入れなくなる。
-resource "aws_route53_record" "webmail" {
-  count = var.manage_dns ? 1 : 0
-
-  zone_id = local.zone_id
-  name    = "webmail.${var.domain_name}"
-  type    = "CNAME"
-  ttl     = 10800
-  records = ["webmail.gandi.net."]
 }
 
 # --- 証明書の検証レコード ---------------------------------------------------
