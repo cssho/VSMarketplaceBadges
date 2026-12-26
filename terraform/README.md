@@ -51,7 +51,7 @@ terraform plan     # No changes になるのが正常
 ```
 
 > ⚠️ `enable_custom_domain` / `manage_dns` を false に倒すと、**証明書とホストゾーンが消えて
-> バッジ配信もメールも止まる**。環境をゼロから作るときのために残してあるフラグであって、
+> バッジ配信が止まる**。環境をゼロから作るときのために残してあるフラグであって、
 > 通常運用で触るものではない。plan に `aws_route53_zone.main[0] will be destroyed` が出たら、
 > その apply は実行しないこと。
 

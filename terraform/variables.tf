@@ -98,7 +98,7 @@ variable "manage_dns" {
     Route 53 にホストゾーンとレコード一式を作る。
 
     移管は完了済みで、このゾーンが vsmarketplacebadges.dev の権威。既定は true。
-    **false に倒すとホストゾーンごと消え、バッジ配信もメールも止まる。**
+    **false に倒すとホストゾーンごと消え、バッジ配信が止まる。**
     段階移行のために false から始めた経緯は README.md を参照。
   EOT
   type        = bool

@@ -230,7 +230,7 @@ Route 53 へ移管済みで、apex は CloudFront への ALIAS。
 
 **変数の既定値が稼働中の状態そのもの**なので、`terraform plan` は差分ゼロが正常。
 `enable_custom_domain` / `manage_dns` は段階移行のために用意したフラグで、**false に倒すと
-証明書とホストゾーンが消えてバッジ配信もメールも止まる**。plan に
+証明書とホストゾーンが消えてバッジ配信が止まる**。plan に
 `aws_route53_zone.main[0] will be destroyed` が出たら apply しないこと。
 
 切り戻しは **Lambda エイリアス (`live`) の版戻し**で行う。
