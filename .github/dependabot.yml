@@ -47,3 +47,18 @@ updates:
         patterns:
           - xunit*
           - Microsoft.NET.Test.Sdk
+
+  # Terraform のプロバイダー (terraform/.terraform.lock.hcl と versions.tf)。
+  # テストの CI は Terraform を検証しないので、マージ前に手元で terraform init と plan を
+  # 実行し、差分ゼロを確認すること。
+  - package-ecosystem: terraform
+    directory: /terraform
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      # アクションと同じ理由で 1 PR にまとめる (マージのたびに本番デプロイが走るため)。
+      terraform:
+        patterns:
+          - '*'
